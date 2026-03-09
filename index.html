@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversation Framing</title>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Brand Colors */
+            --brand-primary: #0a0c4f;
+            --brand-white: #ffffff;
+            --brand-light-bg: #edf1f8;  /* Color 1 */
+            --brand-light-blue: #dae3f3; /* Color 2 */
+            --brand-muted: #abaac0;      /* Color 3 */
+            --brand-color-4: #5e6092;    /* Color 4 */
+            
+            --page-bg: #f4f7fc;
+            --tab-bar-bg: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background-color: var(--page-bg);
+            color: var(--brand-primary);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            background: var(--brand-white);
+            border-radius: 8px;
+            box-shadow: 0 4px 30px rgba(10, 12, 79, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Instruction Header */
+        .instruction-bar {
+            background: var(--tab-bar-bg);
+            padding: 20px 20px 0 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--brand-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .instruction-bar svg {
+            width: 18px;
+            height: 18px;
+            fill: var(--brand-color-4);
+        }
+
+        /* Tab Navigation - Enhanced to look like real tabs */
+        .tabs {
+            display: flex;
+            background: var(--tab-bar-bg);
+            padding: 12px 12px 0 12px;
+            gap: 8px;
+            border-bottom: 2px solid var(--brand-white);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 16px 12px;
+            border: 1px solid rgba(10, 12, 79, 0.1);
+            border-bottom: none;
+            background: rgba(255, 255, 255, 0.5);
+            color: var(--brand-primary);
+            font-family: 'Open Sans', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-radius: 10px 10px 0 0;
+            position: relative;
+            top: 2px;
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.8);
+            transform: translateY(-2px);
+        }
+
+        .tab-btn.active {
+            background: var(--brand-white);
+            color: var(--brand-primary);
+            border: 2px solid var(--brand-light-blue);
+            border-bottom: 4px solid var(--brand-white);
+            z-index: 2;
+            top: 0;
+            padding-bottom: 18px;
+            box-shadow: 0 -4px 10px rgba(0,0,0,0.03);
+        }
+
+        .content-area {
+            padding: 3.5rem 3rem;
+            min-height: 450px;
+            flex-grow: 1;
+            border-top: none;
+            background: var(--brand-white);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .section-header {
+            margin-bottom: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--brand-light-blue);
+            padding-bottom: 1rem;
+        }
+
+        .section-title {
+            margin: 0;
+            color: var(--brand-primary);
+            font-size: 1.6rem;
+            font-weight: 700;
+        }
+
+        .tag {
+            font-size: 0.75rem;
+            background: var(--brand-primary);
+            color: var(--brand-white);
+            padding: 6px 14px;
+            border-radius: 4px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Script Boxes */
+        .script-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            width: 100%;
+        }
+
+        .script-box {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 1.75rem 2.25rem;
+            border-radius: 8px;
+            font-weight: 600;
+            line-height: 1.6;
+            display: flex;
+            align-items: center;
+            border-left: 12px solid var(--brand-primary);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        /* Color Sequence */
+        .box-1 { background-color: var(--brand-light-bg); color: var(--brand-primary); }
+        .box-2 { background-color: var(--brand-light-blue); color: var(--brand-primary); }
+        .box-3 { background-color: var(--brand-muted); color: var(--brand-primary); }
+        .box-4 { background-color: var(--brand-color-4); color: var(--brand-white); }
+
+        .blank {
+            display: inline-block;
+            border-bottom: 2px solid currentColor;
+            min-width: 180px;
+            margin: 0 8px;
+            opacity: 0.7;
+        }
+
+        /* Footer Copyright */
+        footer {
+            padding: 1.5rem 3rem;
+            text-align: center;
+            border-top: 1px solid var(--brand-light-bg);
+            background-color: var(--brand-white);
+        }
+
+        .copyright-text {
+            font-size: 0.75rem;
+            color: var(--brand-muted);
+            margin: 0;
+            letter-spacing: 0.3px;
+        }
+
+        @media (max-width: 768px) {
+            .tabs { 
+                flex-direction: column; 
+                padding: 15px;
+                gap: 5px;
+            }
+            .instruction-bar {
+                padding: 15px 15px 0 15px;
+            }
+            .tab-btn { 
+                border-radius: 8px; 
+                border: 1px solid rgba(10, 12, 79, 0.1) !important;
+                top: 0 !important;
+                padding: 12px !important;
+            }
+            .tab-btn.active {
+                box-shadow: 0 2px 8px rgba(10, 12, 79, 0.1);
+            }
+            .content-area { padding: 2rem 1.5rem; }
+            .section-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+            footer { padding: 1rem 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <div class="instruction-bar">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                Please select a tab below to explore the conversation frameworks:
+            </div>
+            <nav class="tabs" role="tablist">
+                <button class="tab-btn active" onclick="showTab('initiate')" role="tab" aria-selected="true">Initiating</button>
+                <button class="tab-btn" onclick="showTab('receive1')" role="tab" aria-selected="false">Receiving (T.S.K.W.)</button>
+                <button class="tab-btn" onclick="showTab('receive2')" role="tab" aria-selected="false">Receiving (G.S.S.K.W.)</button>
+            </nav>
+        </header>
+
+        <div class="content-area">
+            <!-- INITIATING TAB -->
+            <div id="initiate" class="tab-content active" role="tabpanel">
+                <div class="section-header">
+                    <h2 class="section-title">Initiating a conversation?</h2>
+                    <span class="tag">Process</span>
+                </div>
+                <div class="script-stack">
+                    <div class="script-box box-1">
+                        <div>I have something I'd like to discuss with you that I think will help us work together more effectively.</div>
+                    </div>
+                    <div class="script-box box-2">
+                        <div>I'd like to talk about <span class="blank"></span>. I think we may have different ideas about how to <span class="blank"></span>.</div>
+                    </div>
+                    <div class="script-box box-3">
+                        <div>I think we have different perceptions about <span class="blank"></span>. I'd like to hear your thinking on this.</div>
+                    </div>
+                    <div class="script-box box-4">
+                        <div>I'd like to talk about <span class="blank"></span> with you, but first I'd like to get your point of view.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RECEIVING TAB 1 -->
+            <div id="receive1" class="tab-content" role="tabpanel">
+                <div class="section-header">
+                    <h2 class="section-title">Thanks, Sorry, Know, I Will</h2>
+                    <span class="tag">Receiving End</span>
+                </div>
+                <div class="script-stack">
+                    <div class="script-box box-1">Thanks for raising the issue...</div>
+                    <div class="script-box box-2">I am sorry it has had this impact...</div>
+                    <div class="script-box box-3">I know we can work on a solution...</div>
+                    <div class="script-box box-4">I will do...</div>
+                </div>
+            </div>
+
+            <!-- RECEIVING TAB 2 -->
+            <div id="receive2" class="tab-content" role="tabpanel">
+                <div class="section-header">
+                    <h2 class="section-title">Glad, Sad, Sure, Know and Will</h2>
+                    <span class="tag">Receiving End</span>
+                </div>
+                <div class="script-stack">
+                    <div class="script-box box-1">I am glad you have raised this</div>
+                    <div class="script-box box-2">I am sad it has had this impact</div>
+                    <div class="script-box box-3">I am sure we can find a solution</div>
+                    <div class="script-box box-4">I know and I will</div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p class="copyright-text">Copyright © 2025 REFRAME WA CONSULTING. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <script>
+        function showTab(tabId) {
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('active');
+                btn.setAttribute('aria-selected', 'false');
+            });
+
+            const activeContent = document.getElementById(tabId);
+            activeContent.classList.add('active');
+
+            const activeBtn = Array.from(buttons).find(btn => 
+                btn.getAttribute('onclick').includes(tabId)
+            );
+            if (activeBtn) {
+                activeBtn.classList.add('active');
+                activeBtn.setAttribute('aria-selected', 'true');
+            }
+        }
+    </script>
+</body>
+</html>
